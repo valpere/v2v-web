@@ -48,7 +48,7 @@ the first request to the name; watch `journalctl -u caddy`.
 ## 4. Verify
 ```
 curl -sI https://web.pere.org.ua/            # 200, CSP + HSTS headers
-curl -s  https://web.pere.org.ua/v1/topics   # 10 topics
+curl -s  https://web.pere.org.ua/v1/topics   # 11 topics
 ```
 Open the page, pick a topic, send a message. Cross-site POSTs must be `403`:
 `curl -si -X POST https://web.pere.org.ua/v1/sessions -H 'Origin: https://evil.example' -H 'Content-Type: application/json' -d '{}'`.

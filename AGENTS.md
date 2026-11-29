@@ -8,9 +8,9 @@ topics, the grounded dialogue, catalog, cart and order amounts all live in the
 engine. Sibling frontends of the same engine: v2v-bot (Telegram) and v2v-tma
 (Telegram Mini App).
 
-**Status: first skeleton (2026-10-15)** — static client (text mode), `/v1` proxy
-with anonymous visitor principals. Not live. `docs/HANDOFF.md` lists what is
-missing (abuse limits, voice, deploy).
+**Status: live at https://web.pere.org.ua since 2026-10-18** — topic picker,
+text and voice dialogue, catalog grid with a cart, mock checkout; `/v1` proxy with
+anonymous visitor principals and abuse limits. `docs/HANDOFF.md` lists what is left.
 
 ## Architecture
 
@@ -57,7 +57,9 @@ implementation notes in `v2v-demo/docs/web-api.md`. Browsers carry no Telegram
 
 ## Layout
 - `cmd/v2v-web/` — wiring and graceful shutdown
-- `internal/server/` — static files, `/healthz`, `/v1` reverse proxy, visitor cookie
+- `internal/server/` — static files, `/healthz`, `/v1` reverse proxy, visitor cookie, limits, CSRF guard
+- `internal/limit/` — fixed-window counters behind the limits
+- `deploy/` — systemd unit and Caddyfile (`docs/DEPLOY.md`)
 - `web/` — the client (`index.html`, `assets/app.js`, `assets/app.css`)
 - `docs/HANDOFF.md` — status and ordered backlog
 
