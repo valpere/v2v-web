@@ -12,8 +12,21 @@ async function api(method, path, body) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
+  if (!res.ok) {
+    const err = new Error(data.error || "HTTP " + res.status);
+    err.status = res.status; // a shop link tells 404 (no such demo) from 410 (ended)
+    throw err;
+  }
   return data;
+}
+
+// shopTopicFrom is the demo shop a link opens: ?shop=<slug> (or shop_<slug>) -> "shop_<slug>";
+// "" = no ?shop (the topic list), null = a malformed one.
+function shopTopicFrom(search) {
+  const raw = new URLSearchParams(search).get("shop");
+  if (raw === null) return "";
+  const slug = raw.startsWith("shop_") ? raw.slice(5) : raw;
+  return /^[a-z0-9][a-z0-9_]{2,47}$/.test(slug) ? "shop_" + slug : null;
 }
 
 // shortOrder is the part of an order id a person can read out: the last 6 characters, as "#abcdef".
@@ -285,6 +298,22 @@ function backToTopics() {
   $("topics").hidden = false;
 }
 
+// openShop: a link to one demo shop opens its chat only — no topic list, no way back to it.
+async function openShop(id) {
+  $("back").hidden = true;
+  const fail = (text) => { $("topics").textContent = text; };
+  if (id === null) return fail("Некоректне посилання на демо.");
+  try {
+    const t = await api("GET", "/topics/" + encodeURIComponent(id));
+    document.title = t.name;
+    openTopic(t);
+  } catch (e) {
+    fail(e.status === 404 ? "Демо-магазин не знайдено. Перевірте посилання."
+      : e.status === 410 ? "Термін дії цього демо завершився."
+      : "Сервіс тимчасово недоступний.");
+  }
+}
+
 async function init() {
   $("form").onsubmit = (ev) => { ev.preventDefault(); const v = $("text").value; $("text").value = ""; send(v); };
   $("checkout").onclick = checkout;
@@ -292,6 +321,8 @@ async function init() {
   // a text-only engine reports voice_in:false; an older one has no /features, so assume voice is there
   const features = await api("GET", "/features").catch(() => ({ voice_in: true }));
   if (micSupported() && features.voice_in !== false) { $("mic").hidden = false; $("mic").onclick = toggleMic; }
+  const shop = shopTopicFrom(window.location.search);
+  if (shop !== "") return openShop(shop);
   try {
     state.topics = await api("GET", "/topics");
   } catch (e) {

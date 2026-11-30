@@ -10,6 +10,13 @@ reverse proxy with anonymous visitor principals and abuse limits.
 - This repo implements the *client* and a BFF. Do not add conversation or pricing
   logic: that is the engine's.
 
+**Demo shop link:** `?shop=<slug>` (or `shop_<slug>`) opens that shop's chat only
+(`GET /v1/topics/shop_<slug>`, `openShop` in `app.js`): no topic list, no "← Теми", the
+page title is the shop's name. `404` / `410` / a malformed slug show a fixed line, never the
+other topics. The BFF passes the engine's status through (test `TestTopicByIDIsProxiedWithItsStatus`).
+Browser check in v2v-demo: `minions/e2e.sh web-shop 'http://127.0.0.1:8086/?shop=<slug>'`
+(engine with `TENANTS_DIR`).
+
 ## 1. Backlog (in order)
 
 1. ~~Engine: trusted-frontend auth~~ **DONE 2026-10-15** (v2v-demo PR #12): engine `WEB_TRUSTED_KEY` (>= 32 chars, loopback `WEB_ADDR`, not with `WEB_DEV_AUTH`) + `Authorization: Bearer <key>` + `X-Principal: web:<id>` (`id` = 1–64 of `[A-Za-z0-9_-]`). Set the same value here as `ENGINE_KEY`. Verified locally: visitor cookie keeps one session pool, a visitor without the cookie gets 404 on another's session, a wrong key straight at the engine is 401. The ids this server mints are 128-bit random; the engine only checks shape, so never derive one from client input.

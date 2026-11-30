@@ -645,3 +645,23 @@ func TestVoiceCountsLikeAMessage(t *testing.T) {
 		t.Fatalf("third turn (voice) over the per-minute limit: %d", code)
 	}
 }
+
+// A demo shop card comes through the proxy with the engine's own status: 404 / 410 mean
+// different things to the client and must not turn into a 502.
+func TestTopicByIDIsProxiedWithItsStatus(t *testing.T) {
+	for path, code := range map[string]int{"/v1/topics/shop_ok_shop": 200, "/v1/topics/shop_nope_shop": 404, "/v1/topics/shop_old_shop": 410} {
+		var seen string
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			seen = r.URL.Path
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(code)
+			io.WriteString(w, `{"error":"x"}`)
+		}))
+		h := newServer(t, srv.URL, "k-0123456789abcdef0123456789abcdef")
+		w := do(h, "GET", path, nil)
+		srv.Close()
+		if w.Code != code || seen != path {
+			t.Errorf("%s: client got %d, engine saw %q; want %d through", path, w.Code, seen, code)
+		}
+	}
+}
