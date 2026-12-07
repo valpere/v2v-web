@@ -19,7 +19,7 @@ browser ──► v2v-web (static + /v1 proxy) ──► engine /v1 (WEB_ADDR) �
             cookie v2v_visitor ─► X-Principal: web:<id> + Bearer <ENGINE_KEY>
 ```
 
-The API is the engine's end-user API: contract in `~/wrk/demo/v2v-tma/v2v-tma/docs/API.md`,
+The API is the engine's end-user API: contract in `~/wrk/demo/v2v-demo/v2v-tma/docs/API.md`,
 implementation notes in `v2v-demo/docs/web-api.md`. Browsers carry no Telegram
 `initData`, so this server vouches for each visitor (see `internal/server`).
 
