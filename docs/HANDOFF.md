@@ -5,7 +5,7 @@ topic picker, text and voice dialogue, catalog grid with a cart, mock checkout, 
 reverse proxy with anonymous visitor principals and abuse limits.
 
 ## 0. Read first
-- Contract: `~/wrk/demo/v2v-tma/v2v-tma/docs/API.md` (`/v1` topics, sessions,
+- Contract: `~/wrk/demo/v2v-demo/v2v-tma/docs/API.md` (`/v1` topics, sessions,
   messages, cart, checkout). Engine notes: `v2v-demo/docs/web-api.md`.
 - This repo implements the *client* and a BFF. Do not add conversation or pricing
   logic: that is the engine's.
